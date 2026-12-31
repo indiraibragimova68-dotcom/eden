@@ -1,1 +1,140 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>EDEN FIGHTER</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101018;color:white;font-family:Arial;text-align:center;touch-action:manipulation}
+h1{color:#ff7028;letter-spacing:3px}
+#hud{display:flex;justify-content:space-around;padding:10px;gap:12px}
+.health{height:18px;background:#333;border:2px solid white;border-radius:5px;overflow:hidden}
+.fill{height:100%;width:100%;background:#24d16b;transition:width .2s}
+#arena{position:relative;width:94%;max-width:700px;height:330px;margin:15px auto;background:linear-gradient(#30304c,#171721);border:3px solid #ff7028;border-radius:10px;overflow:hidden}
+#floor{position:absolute;bottom:0;width:100%;height:42px;background:#41414a;border-top:3px solid #888}
+.fighter{position:absolute;bottom:42px;width:64px;height:125px}
+.head{position:absolute;width:30px;height:30px;top:0;left:17px;background:#e6b18b;border:2px solid #111;border-radius:50%}
+.body{position:absolute;top:32px;left:13px;width:38px;height:48px;border:2px solid #111;border-radius:8px}
+.arm{position:absolute;top:38px;width:12px;height:43px;background:#e6b18b;border:2px solid #111;border-radius:8px;transform-origin:top center}
+.arm.left{left:3px}.arm.right{right:3px}
+.leg{position:absolute;top:77px;width:15px;height:43px;background:#292936;border:2px solid #111;border-radius:7px}
+.leg.left{left:15px}.leg.right{right:15px}
+#player .body{background:#e94b35}
+#enemy .body{background:#268cff}
+#player{left:55px}
+#enemy{left:260px;transform:scaleX(-1)}
+.attack .arm.right{height:65px;transform:rotate(-85deg)}
+.kick .leg.right{height:65px;transform:rotate(-65deg)}
+.block .arm.left{transform:rotate(-55deg)}
+#message{min-height:26px;color:#ffb36b;font-weight:bold}
+.controls{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:12px}
+button{background:#292943;color:white;border:2px solid #ff7028;border-radius:9px;padding:13px;font-size:15px;font-weight:bold;touch-action:none}
+button:active{background:#ff7028}
+</style>
+</head>
+<body>
+<h1>EDEN FIGHTER</h1>
+<div id="hud">
+<div style="width:44%">PLAYER 1<div class="health"><div class="fill" id="hp1"></div></div></div>
+<div style="width:44%">PLAYER 2<div class="health"><div class="fill" id="hp2"></div></div></div>
+</div>
+<div id="arena">
+<div id="player" class="fighter">
+<div class="head"></div><div class="body"></div>
+<div class="arm left"></div><div class="arm right"></div>
+<div class="leg left"></div><div class="leg right"></div>
+</div>
+<div id="enemy" class="fighter">
+<div class="head"></div><div class="body"></div>
+<div class="arm left"></div><div class="arm right"></div>
+<div class="leg left"></div><div class="leg right"></div>
+</div>
+<div id="floor"></div>
+</div>
+<div id="message">FIGHT!</div>
+<div class="controls">
+<button id="left">◀ LEFT</button>
+<button id="right">RIGHT ▶</button>
+<button id="jump">JUMP ↑</button>
+<button id="attack">PUNCH 👊</button>
+<button id="kick">KICK 🦵</button>
+<button id="block">BLOCK 🛡️</button>
+<button id="restart">RESTART ↻</button>
+</div>
+<script>
+const player=document.getElementById("player");
+const enemy=document.getElementById("enemy");
+const arena=document.getElementById("arena");
+const message=document.getElementById("message");
+let x=55,y=0,hp1=100,hp2=100;
+let jumping=false,attacking=false,blocking=false,ended=false;
+
+function update(){
+ player.style.left=x+"px";
+ player.style.bottom=(42+y)+"px";
+}
+function move(d){
+ if(ended)return;
+ x=Math.max(0,Math.min(arena.clientWidth-64,x+d*12));
+ update();
+}
+function jump(){
+ if(jumping||ended)return;
+ jumping=true;let n=0;
+ const t=setInterval(()=>{
+ n++;y=Math.sin(n/20*Math.PI)*95;update();
+ if(n>=20){clearInterval(t);y=0;jumping=false;update();}
+ },25);
+}
+function damage(kind){
+ if(ended||attacking)return;
+ attacking=true;
+ player.classList.add(kind);
+ const enemyX=enemy.offsetLeft;
+ const distance=Math.abs(x-enemyX);
+ if(distance<105){
+   hp2=Math.max(0,hp2-(kind==="kick"?18:12));
+   document.getElementById("hp2").style.width=hp2+"%";
+   enemy.style.left=Math.min(arena.clientWidth-64,enemyX+20)+"px";
+   message.textContent=kind==="kick"?"KICK HIT!":"PUNCH HIT!";
+ }else message.textContent="MISS!";
+ setTimeout(()=>{
+ player.classList.remove(kind);
+ attacking=false;
+ if(hp2<=0){message.textContent="PLAYER 1 WINS! 🏆";ended=true;}
+ },350);
+}
+function hold(id,fn){
+ const b=document.getElementById(id);let timer;
+ b.addEventListener("pointerdown",e=>{
+ e.preventDefault();fn();
+ if(id==="left"||id==="right")timer=setInterval(fn,100);
+ });
+ const stop=()=>clearInterval(timer);
+ b.addEventListener("pointerup",stop);
+ b.addEventListener("pointerleave",stop);
+ b.addEventListener("pointercancel",stop);
+}
+hold("left",()=>move(-1));
+hold("right",()=>move(1));
+document.getElementById("jump").onclick=jump;
+document.getElementById("attack").onclick=()=>damage("attack");
+document.getElementById("kick").onclick=()=>damage("kick");
+document.getElementById("block").onpointerdown=()=>{
+ blocking=true;player.classList.add("block");
+};
+document.getElementById("block").onpointerup=()=>{
+ blocking=false;player.classList.remove("block");
+};
+document.getElementById("restart").onclick=()=>{
+ hp1=100;hp2=100;x=55;y=0;ended=false;
+ document.getElementById("hp1").style.width="100%";
+ document.getElementById("hp2").style.width="100%";
+ enemy.style.left="260px";message.textContent="FIGHT!";
+ update();
+};
+</script>
+</body>
+</html>
