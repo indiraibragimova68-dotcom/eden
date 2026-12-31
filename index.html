@@ -3,13 +3,11 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EDEN FIGHTER</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EDEN FIGHTER 2.0</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -17,23 +15,21 @@ body {
   color: white;
   font-family: Arial, sans-serif;
   text-align: center;
-  user-select: none;
 }
 
 h1 {
   color: #ff7028;
-  margin: 20px 0 8px;
   letter-spacing: 3px;
 }
 
 #arena {
+  position: relative;
   width: 94%;
   max-width: 700px;
-  height: 320px;
+  height: 330px;
   margin: 20px auto;
-  position: relative;
   overflow: hidden;
-  background: linear-gradient(#292943, #171721);
+  background: linear-gradient(#30304c, #171721);
   border: 3px solid #ff7028;
   border-radius: 10px;
 }
@@ -42,27 +38,80 @@ h1 {
   position: absolute;
   bottom: 0;
   width: 100%;
-  height: 45px;
-  background: #393942;
-  border-top: 3px solid #777;
+  height: 42px;
+  background: #41414a;
+  border-top: 3px solid #888;
 }
 
 .fighter {
   position: absolute;
-  bottom: 45px;
-  width: 42px;
-  height: 90px;
-  border-radius: 9px 9px 3px 3px;
+  bottom: 42px;
+  width: 64px;
+  height: 125px;
 }
 
-#player {
-  left: 70px;
-  background: #e94b35;
+.head {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  top: 0;
+  left: 17px;
+  background: #e6b18b;
+  border: 2px solid #171717;
+  border-radius: 50%;
 }
 
-#enemy {
-  left: 270px;
-  background: #268cff;
+.body {
+  position: absolute;
+  top: 32px;
+  left: 13px;
+  width: 38px;
+  height: 48px;
+  border: 2px solid #111;
+  border-radius: 8px;
+}
+
+.arm {
+  position: absolute;
+  top: 38px;
+  width: 12px;
+  height: 43px;
+  background: #e6b18b;
+  border: 2px solid #171717;
+  border-radius: 8px;
+  transform-origin: top center;
+}
+
+.arm.left { left: 3px; transform: rotate(15deg); }
+.arm.right { right: 3px; transform: rotate(-15deg); }
+
+.leg {
+  position: absolute;
+  top: 77px;
+  width: 15px;
+  height: 43px;
+  background: #292936;
+  border: 2px solid #111;
+  border-radius: 7px;
+}
+
+.leg.left { left: 15px; transform: rotate(5deg); }
+.leg.right { right: 15px; transform: rotate(-5deg); }
+
+#player .body { background: #e94b35; }
+#enemy .body { background: #268cff; }
+
+#player { left: 65px; }
+#enemy { left: 260px; transform: scaleX(-1); }
+
+#player.attack .arm.right {
+  height: 65px;
+  transform: rotate(-85deg);
+}
+
+#message {
+  min-height: 24px;
+  color: #ffb36b;
 }
 
 .controls {
@@ -78,20 +127,13 @@ button {
   color: white;
   border: 2px solid #ff7028;
   border-radius: 9px;
-  padding: 15px 19px;
-  font-size: 17px;
+  padding: 14px;
+  font-size: 16px;
   font-weight: bold;
   touch-action: none;
 }
 
-button:active {
-  background: #ff7028;
-}
-
-#message {
-  color: #ffb36b;
-  min-height: 24px;
-}
+button:active { background: #ff7028; }
 </style>
 </head>
 
@@ -101,8 +143,24 @@ button:active {
 <p>PLAYER 1 VS PLAYER 2</p>
 
 <div id="arena">
-  <div id="player" class="fighter"></div>
-  <div id="enemy" class="fighter"></div>
+  <div id="player" class="fighter">
+    <div class="head"></div>
+    <div class="body"></div>
+    <div class="arm left"></div>
+    <div class="arm right"></div>
+    <div class="leg left"></div>
+    <div class="leg right"></div>
+  </div>
+
+  <div id="enemy" class="fighter">
+    <div class="head"></div>
+    <div class="body"></div>
+    <div class="arm left"></div>
+    <div class="arm right"></div>
+    <div class="leg left"></div>
+    <div class="leg right"></div>
+  </div>
+
   <div id="floor"></div>
 </div>
 
@@ -121,38 +179,37 @@ const enemy = document.getElementById("enemy");
 const arena = document.getElementById("arena");
 const message = document.getElementById("message");
 
-let x = 70;
+let x = 65;
 let y = 0;
 let jumping = false;
 let attacking = false;
 
-function updatePlayer() {
+function update() {
   player.style.left = x + "px";
-  player.style.bottom = (45 + y) + "px";
+  player.style.bottom = (42 + y) + "px";
 }
 
 function move(direction) {
-  x += direction * 12;
-  x = Math.max(0, Math.min(x, arena.clientWidth - 42));
-  updatePlayer();
+  x += direction * 10;
+  x = Math.max(0, Math.min(x, arena.clientWidth - 64));
+  update();
 }
 
 function jump() {
   if (jumping) return;
   jumping = true;
-  y = 0;
+  let step = 0;
 
-  let height = 0;
   const timer = setInterval(() => {
-    height += 1;
-    y = Math.sin(height / 20 * Math.PI) * 100;
-    updatePlayer();
+    step++;
+    y = Math.sin(step / 20 * Math.PI) * 95;
+    update();
 
-    if (height >= 20) {
+    if (step >= 20) {
       clearInterval(timer);
       y = 0;
       jumping = false;
-      updatePlayer();
+      update();
     }
   }, 25);
 }
@@ -160,47 +217,43 @@ function jump() {
 function attack() {
   if (attacking) return;
   attacking = true;
+  player.classList.add("attack");
 
-  message.textContent = "PLAYER 1 ATTACK!";
+  const enemyX = arena.clientWidth - 260 - 64;
+  const distance = Math.abs(x - enemyX);
 
-  const distance = Math.abs(x - parseInt(enemy.style.left || "270"));
-
-  if (distance < 85) {
+  if (distance < 100) {
     message.textContent = "HIT! ⚡";
   } else {
     message.textContent = "MISS!";
   }
 
-  player.style.transform = "scaleX(1.2)";
   setTimeout(() => {
-    player.style.transform = "scaleX(1)";
+    player.classList.remove("attack");
     attacking = false;
-  }, 250);
+  }, 350);
 }
 
-function holdButton(id, action) {
+function hold(id, action) {
   const button = document.getElementById(id);
-  let interval;
+  let timer;
 
-  button.addEventListener("pointerdown", (event) => {
-    event.preventDefault();
+  button.addEventListener("pointerdown", e => {
+    e.preventDefault();
     action();
-    if (id === "left" || id === "right") {
-      interval = setInterval(action, 100);
+    if (id !== "jump" && id !== "attack") {
+      timer = setInterval(action, 100);
     }
   });
 
-  function stop() {
-    clearInterval(interval);
-  }
-
+  const stop = () => clearInterval(timer);
   button.addEventListener("pointerup", stop);
   button.addEventListener("pointerleave", stop);
   button.addEventListener("pointercancel", stop);
 }
 
-holdButton("left", () => move(-1));
-holdButton("right", () => move(1));
+hold("left", () => move(-1));
+hold("right", () => move(1));
 
 document.getElementById("jump").addEventListener("click", jump);
 document.getElementById("attack").addEventListener("click", attack);
