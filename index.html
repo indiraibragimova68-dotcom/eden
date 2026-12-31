@@ -1,1 +1,210 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EDEN FIGHTER</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #101018;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  user-select: none;
+}
+
+h1 {
+  color: #ff7028;
+  margin: 20px 0 8px;
+  letter-spacing: 3px;
+}
+
+#arena {
+  width: 94%;
+  max-width: 700px;
+  height: 320px;
+  margin: 20px auto;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(#292943, #171721);
+  border: 3px solid #ff7028;
+  border-radius: 10px;
+}
+
+#floor {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 45px;
+  background: #393942;
+  border-top: 3px solid #777;
+}
+
+.fighter {
+  position: absolute;
+  bottom: 45px;
+  width: 42px;
+  height: 90px;
+  border-radius: 9px 9px 3px 3px;
+}
+
+#player {
+  left: 70px;
+  background: #e94b35;
+}
+
+#enemy {
+  left: 270px;
+  background: #268cff;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 15px;
+}
+
+button {
+  background: #292943;
+  color: white;
+  border: 2px solid #ff7028;
+  border-radius: 9px;
+  padding: 15px 19px;
+  font-size: 17px;
+  font-weight: bold;
+  touch-action: none;
+}
+
+button:active {
+  background: #ff7028;
+}
+
+#message {
+  color: #ffb36b;
+  min-height: 24px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>EDEN FIGHTER</h1>
+<p>PLAYER 1 VS PLAYER 2</p>
+
+<div id="arena">
+  <div id="player" class="fighter"></div>
+  <div id="enemy" class="fighter"></div>
+  <div id="floor"></div>
+</div>
+
+<div id="message">FIGHT!</div>
+
+<div class="controls">
+  <button id="left">◀ LEFT</button>
+  <button id="right">RIGHT ▶</button>
+  <button id="jump">JUMP ↑</button>
+  <button id="attack">ATTACK ⚔</button>
+</div>
+
+<script>
+const player = document.getElementById("player");
+const enemy = document.getElementById("enemy");
+const arena = document.getElementById("arena");
+const message = document.getElementById("message");
+
+let x = 70;
+let y = 0;
+let jumping = false;
+let attacking = false;
+
+function updatePlayer() {
+  player.style.left = x + "px";
+  player.style.bottom = (45 + y) + "px";
+}
+
+function move(direction) {
+  x += direction * 12;
+  x = Math.max(0, Math.min(x, arena.clientWidth - 42));
+  updatePlayer();
+}
+
+function jump() {
+  if (jumping) return;
+  jumping = true;
+  y = 0;
+
+  let height = 0;
+  const timer = setInterval(() => {
+    height += 1;
+    y = Math.sin(height / 20 * Math.PI) * 100;
+    updatePlayer();
+
+    if (height >= 20) {
+      clearInterval(timer);
+      y = 0;
+      jumping = false;
+      updatePlayer();
+    }
+  }, 25);
+}
+
+function attack() {
+  if (attacking) return;
+  attacking = true;
+
+  message.textContent = "PLAYER 1 ATTACK!";
+
+  const distance = Math.abs(x - parseInt(enemy.style.left || "270"));
+
+  if (distance < 85) {
+    message.textContent = "HIT! ⚡";
+  } else {
+    message.textContent = "MISS!";
+  }
+
+  player.style.transform = "scaleX(1.2)";
+  setTimeout(() => {
+    player.style.transform = "scaleX(1)";
+    attacking = false;
+  }, 250);
+}
+
+function holdButton(id, action) {
+  const button = document.getElementById(id);
+  let interval;
+
+  button.addEventListener("pointerdown", (event) => {
+    event.preventDefault();
+    action();
+    if (id === "left" || id === "right") {
+      interval = setInterval(action, 100);
+    }
+  });
+
+  function stop() {
+    clearInterval(interval);
+  }
+
+  button.addEventListener("pointerup", stop);
+  button.addEventListener("pointerleave", stop);
+  button.addEventListener("pointercancel", stop);
+}
+
+holdButton("left", () => move(-1));
+holdButton("right", () => move(1));
+
+document.getElementById("jump").addEventListener("click", jump);
+document.getElementById("attack").addEventListener("click", attack);
+</script>
+
+</body>
+</html>
