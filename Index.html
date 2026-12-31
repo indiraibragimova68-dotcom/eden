@@ -1,29 +1,103 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="uz">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Eden Fighter</title>
+<title>EDEN FIGHTER</title>
 <style>
+* { box-sizing: border-box; }
 body {
   margin: 0;
-  background: #111;
+  background: #101014;
   color: white;
   font-family: Arial;
   text-align: center;
 }
 h1 { color: orange; }
-canvas {
-  background: #292929;
-  border: 2px solid orange;
-  width: 95%;
+#arena {
+  position: relative;
+  width: 100%;
   max-width: 700px;
+  height: 350px;
+  margin: auto;
+  background: linear-gradient(#252536 70%, #39302b 70%);
+  border: 3px solid orange;
+  overflow: hidden;
+}
+.fighter {
+  position: absolute;
+  bottom: 30px;
+  width: 45px;
+  height: 90px;
+  border-radius: 12px 12px 5px 5px;
+}
+#p1 { left: 80px; background: crimson; }
+#p2 { right: 80px; background: royalblue; }
+.controls {
+  margin: 15px auto;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+button {
+  padding: 15px 20px;
+  border: 0;
+  border-radius: 10px;
+  background: #e87918;
+  color: white;
+  font-size: 17px;
 }
 </style>
 </head>
 <body>
+
 <h1>EDEN FIGHTER</h1>
-<p>Our fighting game begins here!</p>
-<canvas id="game" width="700" height="350"></canvas>
+<p>First Battle</p>
+
+<div id="arena">
+  <div id="p1" class="fighter"></div>
+  <div id="p2" class="fighter"></div>
+</div>
+
+<div class="controls">
+  <button onclick="move(-25)">⬅️</button>
+  <button onclick="move(25)">➡️</button>
+  <button onclick="jump()">⬆️ Jump</button>
+  <button onclick="attack()">👊 Attack</button>
+</div>
+
+<p id="status">Ready to fight!</p>
+
+<script>
+const player = document.getElementById("p1");
+const statusText = document.getElementById("status");
+let position = 80;
+let jumping = false;
+
+function move(amount) {
+  position = Math.max(0, Math.min(620, position + amount));
+  player.style.left = position + "px";
+}
+
+function jump() {
+  if (jumping) return;
+  jumping = true;
+  player.style.transition = "bottom 0.25s";
+  player.style.bottom = "130px";
+  setTimeout(() => {
+    player.style.bottom = "30px";
+    setTimeout(() => jumping = false, 250);
+  }, 250);
+}
+
+function attack() {
+  statusText.textContent = "👊 Player 1 attacks!";
+  player.style.transform = "scaleX(1.2)";
+  setTimeout(() => player.style.transform = "", 200);
+}
+</script>
+
 </body>
 </html>
