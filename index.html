@@ -3,8 +3,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EDEN FIGHTER 2.0</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EDEN FIGHTER 3.0</title>
 
 <style>
 * { box-sizing: border-box; }
@@ -22,12 +22,38 @@ h1 {
   letter-spacing: 3px;
 }
 
+#hud {
+  display: flex;
+  justify-content: space-around;
+  gap: 12px;
+  padding: 10px;
+}
+
+.health-box {
+  width: 44%;
+}
+
+.health {
+  height: 18px;
+  background: #333;
+  border: 2px solid white;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.health-fill {
+  width: 100%;
+  height: 100%;
+  background: #24d16b;
+  transition: width .2s;
+}
+
 #arena {
   position: relative;
   width: 94%;
   max-width: 700px;
   height: 330px;
-  margin: 20px auto;
+  margin: 15px auto;
   overflow: hidden;
   background: linear-gradient(#30304c, #171721);
   border: 3px solid #ff7028;
@@ -48,6 +74,7 @@ h1 {
   bottom: 42px;
   width: 64px;
   height: 125px;
+  transition: left .08s;
 }
 
 .head {
@@ -82,8 +109,8 @@ h1 {
   transform-origin: top center;
 }
 
-.arm.left { left: 3px; transform: rotate(15deg); }
-.arm.right { right: 3px; transform: rotate(-15deg); }
+.arm.left { left: 3px; }
+.arm.right { right: 3px; }
 
 .leg {
   position: absolute;
@@ -95,8 +122,8 @@ h1 {
   border-radius: 7px;
 }
 
-.leg.left { left: 15px; transform: rotate(5deg); }
-.leg.right { right: 15px; transform: rotate(-5deg); }
+.leg.left { left: 15px; }
+.leg.right { right: 15px; }
 
 #player .body { background: #e94b35; }
 #enemy .body { background: #268cff; }
@@ -104,22 +131,18 @@ h1 {
 #player { left: 65px; }
 #enemy { left: 260px; transform: scaleX(-1); }
 
-#player.attack .arm.right {
-  height: 65px;
-  transform: rotate(-85deg);
-}
-
 #message {
-  min-height: 24px;
+  min-height: 25px;
   color: #ffb36b;
+  font-weight: bold;
 }
 
 .controls {
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 10px;
-  margin: 15px;
+  gap: 9px;
+  margin: 12px;
 }
 
 button {
@@ -127,20 +150,31 @@ button {
   color: white;
   border: 2px solid #ff7028;
   border-radius: 9px;
-  padding: 14px;
-  font-size: 16px;
+  padding: 13px;
+  font-size: 15px;
   font-weight: bold;
   touch-action: none;
 }
-
-button:active { background: #ff7028; }
 </style>
 </head>
 
 <body>
-
 <h1>EDEN FIGHTER</h1>
-<p>PLAYER 1 VS PLAYER 2</p>
+
+<div id="hud">
+  <div class="health-box">
+    PLAYER 1
+    <div class="health">
+      <div class="health-fill" id="hp1"></div>
+    </div>
+  </div>
+  <div class="health-box">
+    PLAYER 2
+    <div class="health">
+      <div class="health-fill" id="hp2"></div>
+    </div>
+  </div>
+</div>
 
 <div id="arena">
   <div id="player" class="fighter">
@@ -160,7 +194,6 @@ button:active { background: #ff7028; }
     <div class="leg left"></div>
     <div class="leg right"></div>
   </div>
-
   <div id="floor"></div>
 </div>
 
@@ -170,94 +203,10 @@ button:active { background: #ff7028; }
   <button id="left">◀ LEFT</button>
   <button id="right">RIGHT ▶</button>
   <button id="jump">JUMP ↑</button>
-  <button id="attack">ATTACK ⚔</button>
+  <button id="attack">PUNCH 👊</button>
+  <button id="kick">KICK 🦵</button>
+  <button id="block">BLOCK 🛡️</button>
+  <button id="restart">RESTART ↻</button>
 </div>
-
-<script>
-const player = document.getElementById("player");
-const enemy = document.getElementById("enemy");
-const arena = document.getElementById("arena");
-const message = document.getElementById("message");
-
-let x = 65;
-let y = 0;
-let jumping = false;
-let attacking = false;
-
-function update() {
-  player.style.left = x + "px";
-  player.style.bottom = (42 + y) + "px";
-}
-
-function move(direction) {
-  x += direction * 10;
-  x = Math.max(0, Math.min(x, arena.clientWidth - 64));
-  update();
-}
-
-function jump() {
-  if (jumping) return;
-  jumping = true;
-  let step = 0;
-
-  const timer = setInterval(() => {
-    step++;
-    y = Math.sin(step / 20 * Math.PI) * 95;
-    update();
-
-    if (step >= 20) {
-      clearInterval(timer);
-      y = 0;
-      jumping = false;
-      update();
-    }
-  }, 25);
-}
-
-function attack() {
-  if (attacking) return;
-  attacking = true;
-  player.classList.add("attack");
-
-  const enemyX = arena.clientWidth - 260 - 64;
-  const distance = Math.abs(x - enemyX);
-
-  if (distance < 100) {
-    message.textContent = "HIT! ⚡";
-  } else {
-    message.textContent = "MISS!";
-  }
-
-  setTimeout(() => {
-    player.classList.remove("attack");
-    attacking = false;
-  }, 350);
-}
-
-function hold(id, action) {
-  const button = document.getElementById(id);
-  let timer;
-
-  button.addEventListener("pointerdown", e => {
-    e.preventDefault();
-    action();
-    if (id !== "jump" && id !== "attack") {
-      timer = setInterval(action, 100);
-    }
-  });
-
-  const stop = () => clearInterval(timer);
-  button.addEventListener("pointerup", stop);
-  button.addEventListener("pointerleave", stop);
-  button.addEventListener("pointercancel", stop);
-}
-
-hold("left", () => move(-1));
-hold("right", () => move(1));
-
-document.getElementById("jump").addEventListener("click", jump);
-document.getElementById("attack").addEventListener("click", attack);
-</script>
-
 </body>
 </html>
